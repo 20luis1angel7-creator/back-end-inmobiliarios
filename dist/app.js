@@ -7,7 +7,9 @@ const express_1 = __importDefault(require("express"));
 const property_routes_1 = __importDefault(require("./routes/property.routes"));
 const lead_routes_1 = __importDefault(require("./routes/lead.routes"));
 const error_middleware_1 = require("./middlewares/error.middleware");
+const cors_1 = __importDefault(require("cors"));
 const app = (0, express_1.default)();
+app.use((0, cors_1.default)());
 app.use(express_1.default.json());
 // Health check
 app.get('/health', (_req, res) => {

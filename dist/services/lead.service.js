@@ -1,8 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.leadService = void 0;
+exports.leadService = exports._resetLeads = void 0;
 const uuid_1 = require("uuid");
 const leads = [];
+const _resetLeads = () => leads.splice(0, leads.length);
+exports._resetLeads = _resetLeads;
 const VALID_STATUSES = ['New', 'Contacted', 'Closed'];
 exports.leadService = {
     getAll() {

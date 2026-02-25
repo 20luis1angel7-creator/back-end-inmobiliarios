@@ -1,8 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.propertyService = void 0;
+exports.propertyService = exports._resetProperties = void 0;
 const uuid_1 = require("uuid");
 const properties = [];
+const _resetProperties = () => properties.splice(0, properties.length);
+exports._resetProperties = _resetProperties;
 const VALID_STATUSES = ['Available', 'Reserved', 'Rented'];
 exports.propertyService = {
     getAll() {
