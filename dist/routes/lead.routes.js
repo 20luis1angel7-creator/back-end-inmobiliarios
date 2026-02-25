@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const lead_controller_1 = require("../controllers/lead.controller");
+const router = (0, express_1.Router)();
+router.get('/', lead_controller_1.leadController.getAll);
+router.get('/:id', lead_controller_1.leadController.getById);
+router.post('/', lead_controller_1.leadController.create);
+router.post('/:id/interactions', lead_controller_1.leadController.addInteraction);
+router.patch('/:id/status', lead_controller_1.leadController.patchStatus);
+exports.default = router;

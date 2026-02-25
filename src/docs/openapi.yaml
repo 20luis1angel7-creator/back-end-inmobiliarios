@@ -1,0 +1,378 @@
+
+
+
+openapi: 3.0.3
+info:
+  title: NovaHabitat Lite API
+  description: MVP interno para gestión de propiedades y leads
+  version: 1.0.0
+
+servers:
+  - url: https://app.swaggerhub.com/apis/notengo-bce/tarea/1.0.0#/
+
+paths:
+
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: API healthy
+
+  /properties:
+    post:
+      summary: Crear propiedad
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProperty"
+      responses:
+        "201":
+          description: Propiedad creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+    get:
+      summary: Buscar/Listar propiedades
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [Available, Reserved, Rented, Inactive]
+        - in: query
+          name: minPrice
+          schema:
+            type: number
+        - in: query
+          name: maxPrice
+          schema:
+            type: number
+        - in: query
+          name: locationKeyword
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de propiedades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+
+  /properties/{id}:
+    put:
+      summary: Editar propiedad
+      parameters:
+        - $ref: "#/components/parameters/PropertyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProperty"
+      responses:
+        "200":
+          description: Propiedad actualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /properties/{id}/status:
+    patch:
+      summary: Cambiar estado de propiedad
+      parameters:
+        - $ref: "#/components/parameters/PropertyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePropertyStatus"
+      responses:
+        "200":
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Violación de regla de negocio
+
+  /leads:
+    post:
+      summary: Crear lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLead"
+      responses:
+        "201":
+          description: Lead creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+    get:
+      summary: Buscar leads
+      parameters:
+        - in: query
+          name: channel
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [New, Contacted, Closed, Lost]
+      responses:
+        "200":
+          description: Lista de leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+
+  /leads/{id}:
+    get:
+      summary: Obtener lead con timeline
+      parameters:
+        - $ref: "#/components/parameters/LeadId"
+      responses:
+        "200":
+          description: Lead con interacciones
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /leads/{id}/status:
+    patch:
+      summary: Cambiar estado de lead
+      parameters:
+        - $ref: "#/components/parameters/LeadId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeLeadStatus"
+      responses:
+        "200":
+          description: Estado actualizado
+        "409":
+          description: Violación de regla RB-06
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /leads/{id}/interactions:
+    post:
+      summary: Registrar interacción
+      parameters:
+        - $ref: "#/components/parameters/LeadId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInteraction"
+      responses:
+        "201":
+          description: Interacción creada
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+
+  parameters:
+    PropertyId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    LeadId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+
+  responses:
+    BadRequest:
+      description: Error de validación
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Recurso no encontrado
+
+  schemas:
+
+    Property:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        location:
+          type: string
+        price:
+          type: number
+        status:
+          type: string
+          enum: [Available, Reserved, Rented, Inactive]
+        auditTrail:
+          type: array
+          items:
+            $ref: "#/components/schemas/Audit"
+
+    CreateProperty:
+      type: object
+      required: [title, location, price]
+      properties:
+        title:
+          type: string
+        location:
+          type: string
+        price:
+          type: number
+        status:
+          type: string
+          default: Available
+
+    UpdateProperty:
+      type: object
+      properties:
+        title:
+          type: string
+        location:
+          type: string
+        price:
+          type: number
+
+    ChangePropertyStatus:
+      type: object
+      required: [status, changedBy]
+      properties:
+        status:
+          type: string
+          enum: [Available, Reserved, Rented, Inactive]
+        changedBy:
+          type: string
+        reason:
+          type: string
+
+    Lead:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        channel:
+          type: string
+        criteria:
+          type: string
+        budget:
+          type: number
+        status:
+          type: string
+          enum: [New, Contacted, Closed, Lost]
+        interactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Interaction"
+
+    CreateLead:
+      type: object
+      required: [name, channel, budget]
+      properties:
+        name:
+          type: string
+        channel:
+          type: string
+        criteria:
+          type: string
+        budget:
+          type: number
+
+    ChangeLeadStatus:
+      type: object
+      required: [status, changedBy]
+      properties:
+        status:
+          type: string
+          enum: [New, Contacted, Closed, Lost]
+        changedBy:
+          type: string
+
+    CreateInteraction:
+      type: object
+      required: [type, content]
+      properties:
+        type:
+          type: string
+          enum: [NOTE]
+        content:
+          type: string
+
+    Interaction:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Audit:
+      type: object
+      properties:
+        previousStatus:
+          type: string
+        newStatus:
+          type: string
+        changedBy:
+          type: string
+        changedAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
