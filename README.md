@@ -2,6 +2,15 @@
 Backend MVP para gestión de propiedades y leads inmobiliarios.
 Construido con Node.js + Express + TypeScript. Persistencia en memoria, listo para deploy en Render o Railway.
 
+# link del back
+https://back-end-inmobiliarios.onrender.com/health
+
+# link del front
+https://front-end-inmobiliario.netlify.app/
+
+# link de SWAGGER
+https://app.swaggerhub.com/apis/notengo-bce/tarea/1.0.0
+
 📁 Estructura del proyecto
 novahabitat-lite/
 ├── src/
@@ -22,6 +31,8 @@ novahabitat-lite/
 |   |    ├── health.test.ts
 |   |    ├── leads.test.ts
 |   |    └── properties.test.ts
+|   ├── docs/
+|   |    └── openapi.yaml             # mi open api .yaml
 │   └── middlewares/
 │       └── error.middleware.ts       # Manejo global de errores
 ├── package.json
